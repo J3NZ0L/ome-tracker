@@ -1,0 +1,25 @@
+# AI usage log
+
+## Tools and agents
+- Claude Code (CLI), model Claude Sonnet 5.5, acting as the coding agent.
+- An `advisor` reviewer tool (a stronger model that reads the session transcript), consulted before choosing the approach.
+- No subagents.
+- The agent tried to load a `superpowers:brainstorming` skill; it was not installed, so the work went on without it.
+
+## Key prompts
+1. 2026-12-05, initial request (summarised): act as a senior full-stack/ML engineer; build a minimal "Open-Model Ecosystem Tracker" in this repo (uv fetch script, committed JSON snapshot, daily GitHub Actions refresh + Pages deploy, static dashboard, TF-IDF + logistic regression relation-type classifier with family-disjoint evaluation and McNemar comparison, README, this log); ask before publishing anything; verify, then say what could not be verified.
+
+## Log
+- Probed the Hugging Face API and the existing GitHub remote before writing code. Found that `J3NZ0L/ome-tracker` already exists and is public, so nothing is pushed without the user's approval.
+- Checked seed model IDs and GitHub repo names against the live APIs.
+
+- Wrote `scripts/fetch.py`, `scripts/train.py`, the static site and the workflow; ran fetch and training against the live APIs.
+- Checked the page in headless Chromium (Playwright).
+- Reran fetch and training after deleting `.venv` and the data files; simulated an API failure to confirm the data files are left untouched; linted the workflow with actionlint.
+
+## Fixed by hand or after user feedback
+- Nothing was edited by hand, and the user gave no feedback during the first build.
+
+## Fixed by the agent after its own checks
+- A 404 in the browser console (missing favicon).
+- Fine-tune trees were nearly flat because the followed derivatives were mostly quantized builds. The second level now also follows the top 3 fine-tunes, and the graph reserves slots for second-level nodes. This changed the sample after first classifier results had been seen (accuracy 89.0% vs rules 87.5% before, 89.6% vs 87.6% after). The model, features, rules and split seed were not changed.

@@ -1,0 +1,147 @@
+{
+ "snapshot_updated": "2026-12-05T19:45:27+00:00",
+ "labels": [
+  "finetune",
+  "adapter",
+  "quantized",
+  "merge"
+ ],
+ "split_seed": 42,
+ "excluded": {
+  "no_label": 3,
+  "multi_family": 4
+ },
+ "train": {
+  "n": 5363,
+  "families": [
+   "gemma",
+   "glm",
+   "gpt-oss",
+   "granite",
+   "mistral",
+   "olmo",
+   "phi",
+   "smollm"
+  ],
+  "support": {
+   "finetune": 1904,
+   "adapter": 1486,
+   "quantized": 1605,
+   "merge": 368
+  }
+ },
+ "test": {
+  "n": 3565,
+  "families": [
+   "deepseek",
+   "llama",
+   "qwen"
+  ],
+  "support": {
+   "finetune": 1160,
+   "adapter": 1043,
+   "quantized": 991,
+   "merge": 371
+  }
+ },
+ "majority": {
+  "label": "finetune",
+  "accuracy": 0.32538569424964936
+ },
+ "model": {
+  "accuracy": 0.8962131837307152,
+  "macro_f1": 0.9026964406336202,
+  "kappa": 0.8549877805176487,
+  "recall": {
+   "finetune": 0.9637931034482758,
+   "adapter": 0.8168744007670182,
+   "quantized": 0.9112008072653885,
+   "merge": 0.8679245283018868
+  },
+  "confusion": [
+   [
+    1118,
+    12,
+    28,
+    2
+   ],
+   [
+    149,
+    852,
+    42,
+    0
+   ],
+   [
+    85,
+    3,
+    903,
+    0
+   ],
+   [
+    44,
+    1,
+    4,
+    322
+   ]
+  ]
+ },
+ "baseline": {
+  "accuracy": 0.8760168302945301,
+  "macro_f1": 0.8815076488447959,
+  "kappa": 0.8279085946318159,
+  "recall": {
+   "finetune": 0.8655172413793103,
+   "adapter": 0.8542665388302972,
+   "quantized": 0.9081735620585267,
+   "merge": 0.8840970350404312
+  },
+  "confusion": [
+   [
+    1004,
+    62,
+    71,
+    23
+   ],
+   [
+    5,
+    891,
+    147,
+    0
+   ],
+   [
+    91,
+    0,
+    900,
+    0
+   ],
+   [
+    11,
+    5,
+    27,
+    328
+   ]
+  ]
+ },
+ "mcnemar": {
+  "model_only_correct": 288,
+  "baseline_only_correct": 216,
+  "p_value": 0.0015384443419929799
+ },
+ "accuracy_by_test_family": {
+  "deepseek": {
+   "n": 410,
+   "model": 0.7,
+   "baseline": 0.9146341463414634
+  },
+  "llama": {
+   "n": 1532,
+   "model": 0.9425587467362925,
+   "baseline": 0.8785900783289817
+  },
+  "qwen": {
+   "n": 1623,
+   "model": 0.9020332717190388,
+   "baseline": 0.8638324091189156
+  }
+ }
+}

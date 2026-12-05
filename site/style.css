@@ -1,0 +1,10 @@
+body { font: 15px/1.5 system-ui, sans-serif; max-width: 1100px; margin: 0 auto; padding: 1rem; color: #222; }
+.note { color: #666; font-size: 0.9rem; }
+.chart { min-height: 360px; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 1rem; }
+#graph { height: 600px; border: 1px solid #ccc; }
+#legend span { margin-right: 1rem; }
+#tree ul { margin: 0; }
+table { border-collapse: collapse; }
+td, th { border: 1px solid #ddd; padding: 0.25rem 0.6rem; text-align: right; }
+td:first-child, th:first-child { text-align: left; }

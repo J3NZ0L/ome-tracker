@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-Model Ecosystem Tracker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script src="https://unpkg.com/cytoscape@3.30.4/dist/cytoscape.min.js"></script>
+</head>
+<body>
+<header>
+  <h1>Open-Model Ecosystem Tracker</h1>
+  <p>Last updated: <strong id="updated">loading…</strong></p>
+  <p id="scope" class="note"></p>
+  <p id="missing" class="note"></p>
+</header>
+
+<section>
+  <h2>Downloads per family (last 30 days)</h2>
+  <p class="note">Sum over the seed and sampled derivative models. Hub download counts cover the last 30 days, not all time.</p>
+  <div id="downloads" class="chart"></div>
+</section>
+
+<section>
+  <h2>Trend</h2>
+  <p class="note">One point per day on which a refresh ran. Nothing is backfilled.</p>
+  <div id="trend-downloads" class="chart"></div>
+  <div id="trend-relations" class="chart"></div>
+</section>
+
+<section class="pair">
+  <div>
+    <h2>Licenses</h2>
+    <div id="licenses" class="chart"></div>
+  </div>
+  <div>
+    <h2>Model sizes (parameters)</h2>
+    <div id="sizes" class="chart"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Quantization variants</h2>
+  <p class="note">Sampled models with relation “quantized”, per family. The format is guessed from name and tags.</p>
+  <div id="quantization" class="chart"></div>
+</section>
+
+<section>
+  <h2>Family explorer</h2>
+  <label>Family <select id="family"></select></label>
+  <h3>“Derived from” graph</h3>
+  <p class="note">Arrows point from a base model to its derivative. Shows the most downloaded models of the family (a third of them second-level) and their ancestors; edges to models outside that set are not drawn. Click a node for details.</p>
+  <label>Models shown <select id="limit"><option>40</option><option selected>100</option><option>250</option></select></label>
+  <p id="legend"></p>
+  <div id="graph"></div>
+  <p id="selected" class="note">No model selected.</p>
+  <h3>Fine-tune family tree</h3>
+  <p class="note">Only “finetune” links, most downloaded first (up to 15 children per node). Numbers are downloads in the last 30 days.</p>
+  <div id="tree"></div>
+</section>
+
+<section>
+  <h2>Official repositories (GitHub)</h2>
+  <table id="github"></table>
+</section>
+
+<section id="ml">
+  <h2>Relation-type classifier</h2>
+  <p>TF-IDF on model name and tags (all <code>base_model:*</code> tags removed) with logistic regression, predicting finetune / adapter / quantized / merge. Tested only on families it never saw in training.</p>
+  <p id="split" class="note"></p>
+  <table id="metrics"></table>
+  <p id="mcnemar"></p>
+  <h3>Recall per class</h3>
+  <table id="recall"></table>
+  <h3>Confusion matrix (model)</h3>
+  <div id="confusion" class="chart"></div>
+  <h3>Accuracy per held-out family</h3>
+  <table id="by-family"></table>
+  <h3>Limitations</h3>
+  <ul>
+    <li>Labels are the Hub’s <code>baseModels.relation</code>, which comes from uploader metadata or Hub inference and can be wrong. For example, SmolLM2-135M-Instruct was listed as a “quantized” version of SmolLM2-135M when this project started.</li>
+    <li>The sample is the most downloaded derivatives, capped per relation. Class shares and scores do not describe the whole Hub.</li>
+    <li>Names and tags often state the answer (“GGUF”, “lora”, “merge”), so this measures reading those hints, not inspecting weights.</li>
+    <li>One split with only a few test families: another choice of families could give noticeably different numbers.</li>
+    <li>McNemar’s test assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic.</li>
+  </ul>
+</section>
+<script src="app.js"></script>
+</body>
+</html>
