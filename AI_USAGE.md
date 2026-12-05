@@ -23,3 +23,8 @@
 - A 404 in the browser console (missing favicon).
 - GitHub's rate limit (HTTP 403) was not retried; found by the advisor review.
 - Fine-tune trees were nearly flat because the followed derivatives were mostly quantized builds. The second level now also follows the top 3 fine-tunes, and the graph reserves slots for second-level nodes. This changed the sample after first classifier results had been seen (accuracy 89.0% vs rules 87.5% before, 89.6% vs 87.6% after). The model, features, rules and split seed were not changed.
+
+## Publishing (2026-12-05)
+- Key prompt 2: asked whether to publish, the user chose "Push to main + Pages".
+- The agent pushed `main`, enabled Pages (source: GitHub Actions) and dispatched the workflow once (run 47567033610, succeeded).
+- Checked the live page in headless Chromium: charts and graphs rendered, no console errors. The bot data commit landed and `history.json` still had one entry for the day.

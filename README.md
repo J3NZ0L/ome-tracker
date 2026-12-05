@@ -2,7 +2,7 @@
 
 A static dashboard of open LLMs: downloads, licenses, model sizes, fine-tune family trees, quantization variants and the "derived from" graph, plus a small classifier that predicts a derivative's relation type.
 
-**Deployed URL:** https://j3nz0l.github.io/ome-tracker/ (live once GitHub Pages is enabled and the workflow has run)
+**Deployed URL:** https://j3nz0l.github.io/ome-tracker/
 
 ## Usage
 
