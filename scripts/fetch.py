@@ -64,10 +64,17 @@ def get(url, headers=None):
                     time.sleep(int(limit[2]) + 1)
                 return body, response.headers
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
-                raise
             reset = re.search(r"t=(\d+)", error.headers.get("ratelimit", ""))
             wait = error.headers.get("Retry-After") or (reset and reset[1])
+            # GitHub signals its rate limit with 403; wait only if the reset is near
+            if error.code == 403 and error.headers.get("x-ratelimit-remaining") == "0":
+                wait = max(0, int(error.headers["x-ratelimit-reset"]) - time.time())
+                if wait > 600:
+                    raise RuntimeError(f"rate limit exhausted for {int(wait)} s: {url}") from error
+            elif error.code not in (429, 500, 502, 503, 504):
+                raise
+            if attempt == 5:
+                raise
             time.sleep(int(wait) + 1 if wait else 2**attempt * 5)
         except (urllib.error.URLError, TimeoutError):
             if attempt == 5:

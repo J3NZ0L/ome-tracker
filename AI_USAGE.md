@@ -2,7 +2,7 @@
 
 ## Tools and agents
 - Claude Code (CLI), model Claude Sonnet 5.5, acting as the coding agent.
-- An `advisor` reviewer tool (a stronger model that reads the session transcript), consulted before choosing the approach.
+- An `advisor` reviewer tool (a stronger model that reads the session transcript), consulted before choosing the approach and again before asking to publish.
 - No subagents.
 - The agent tried to load a `superpowers:brainstorming` skill; it was not installed, so the work went on without it.
 
@@ -12,7 +12,6 @@
 ## Log
 - Probed the Hugging Face API and the existing GitHub remote before writing code. Found that `J3NZ0L/ome-tracker` already exists and is public, so nothing is pushed without the user's approval.
 - Checked seed model IDs and GitHub repo names against the live APIs.
-
 - Wrote `scripts/fetch.py`, `scripts/train.py`, the static site and the workflow; ran fetch and training against the live APIs.
 - Checked the page in headless Chromium (Playwright).
 - Reran fetch and training after deleting `.venv` and the data files; simulated an API failure to confirm the data files are left untouched; linted the workflow with actionlint.
@@ -22,4 +21,5 @@
 
 ## Fixed by the agent after its own checks
 - A 404 in the browser console (missing favicon).
+- GitHub's rate limit (HTTP 403) was not retried; found by the advisor review.
 - Fine-tune trees were nearly flat because the followed derivatives were mostly quantized builds. The second level now also follows the top 3 fine-tunes, and the graph reserves slots for second-level nodes. This changed the sample after first classifier results had been seen (accuracy 89.0% vs rules 87.5% before, 89.6% vs 87.6% after). The model, features, rules and split seed were not changed.
