@@ -34,7 +34,7 @@ python -m http.server -d site 8000   # open http://localhost:8000
 - **Model:** logistic regression with balanced class weights.
 - **Split:** `GroupShuffleSplit` by family (seed 42, 25% of *families* held out), so no family is in both train and test. Families differ in size: the three held-out families hold about 40% of the models. Models without a label or reached from two families are left out.
 - **Leave-one-family-out:** besides the main split, each of the 11 families is held out in turn and the model is trained on the other ten. This shows how much the result depends on which families are held out.
-- **Comparisons:** majority-class floor (share of the most common class in the test set), a keyword-rule baseline, and an exact McNemar test between the baseline and the model.
+- **Comparisons:** majority-class floor (share of the most common class in the test set), a keyword-rule baseline, and an exact McNemar test between the baseline and the model. Because models from one uploader share names and tags, the McNemar test is complemented by a paired bootstrap that resamples uploaders instead of single models (5,000 draws, seed 0) and gives a 95% interval for the accuracy difference.
 
 ## Results
 
@@ -65,7 +65,8 @@ Confusion matrix of the model (rows: Hub label, columns: prediction):
 **Reading this:**
 
 - The model is about 2 points better than a few keyword rules on this split, and not everywhere (table below). Both read the same tags, so the gap is about how well TF-IDF learns the tag-to-label mapping compared with hand-written rules.
-- McNemar: the model alone is right on 285 test models, the rules alone on 222 (p ≈ 0.006). The test treats every model as independent, which they are not (see Limitations).
+- McNemar: the model alone is right on 285 test models, the rules alone on 222 (p ≈ 0.006). The test treats every model as independent, which they are not.
+- Uploader bootstrap: resampling the 2,058 uploaders in the test set, the model is 1.8 points more accurate than the rules, with a 95% interval of −0.6 to +4.1 points. The interval includes zero, so on this split the model is not clearly better than the rules once the clustering is taken into account. Across families (leave-one-family-out, below) it is better more often than not.
 
 Main split, per held-out family:
 
@@ -99,7 +100,7 @@ The model beats the rules in 10 of 11 families. Averaged over families it reache
 - The sample is capped and sorted by downloads, so class shares and scores do not describe the whole Hub.
 - Names and tags often state the answer ("GGUF", "lora"), and the Hub assigns the label from the same tags. The scores say how well that mapping is learned for unseen families. They do not show that the method would fix missing or wrong labels.
 - The main split holds out only three families. The leave-one-family-out table above shows the spread; individual families range from 65% to 98% for the model.
-- McNemar assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic. Uploaders are not used as a group in the split, so an uploader's naming template can appear in both train and test.
+- McNemar assumes independent examples; models from one uploader are not, so its p-value is too optimistic. The uploader bootstrap accounts for that, but only for the comparison. Uploaders are not used as a group in the split, so an uploader's naming template can appear in both train and test.
 - Class shares come from the crawl caps (per seed and relation), not from the Hub. Accuracy describes this sample; per-class recall and macro-F1 are the fairer figures.
 - Quantization formats on the dashboard are guessed from names and tags. Parameter counts of packed quantized weights may be inaccurate.
 - The graph shows at most a few hundred models per family and omits edges to models outside that set.

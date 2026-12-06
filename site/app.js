@@ -188,8 +188,12 @@ function classifier(r) {
     ["TF-IDF + logistic regression", percent(r.model.accuracy), r.model.macro_f1.toFixed(3), r.model.kappa.toFixed(3)],
   ]);
   const m = r.mcnemar;
+  const b = r.uploader_bootstrap;
   $("mcnemar").textContent = `McNemar (exact): only the model is right on ${m.model_only_correct} test models, ` +
-    `only the keyword rules on ${m.baseline_only_correct}; p = ${m.p_value.toPrecision(2)}.`;
+    `only the keyword rules on ${m.baseline_only_correct}; p = ${m.p_value.toPrecision(2)} ` +
+    `(this treats every model as independent). Resampling whole uploaders (${b.uploaders} in the test set) instead, ` +
+    `the model’s accuracy minus the rules’ is ${(100 * b.accuracy_diff).toFixed(1)} points, 95% interval ` +
+    `${(100 * b.ci95[0]).toFixed(1)} to ${(100 * b.ci95[1]).toFixed(1)}.`;
   table("recall", ["Class", "Test models", "Model", "Keyword rules"],
     r.labels.map((l) => [l, r.test.support[l], percent(r.model.recall[l]), percent(r.baseline.recall[l])]));
   plot("confusion", [{

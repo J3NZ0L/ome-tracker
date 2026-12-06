@@ -87,7 +87,7 @@
     <li>The sample is the most downloaded derivatives, capped per relation. Class shares and scores do not describe the whole Hub.</li>
     <li>Names and tags often state the answer (“GGUF”, “lora”, “merge”), and the Hub assigns its label from the same tags. The scores measure how well that mapping is learned, not whether the label is correct and not inspection of weights.</li>
     <li>The main split holds out only three families (about 40% of the models). The leave-one-family-out table shows how much the result moves with the choice of families; its spread is large.</li>
-    <li>McNemar’s test assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic.</li>
+    <li>McNemar’s test assumes independent examples; models from one uploader share names and tags, so its p-value is too optimistic. The uploader bootstrap above is the more reliable comparison; when its interval includes zero, the model is not clearly better than the rules.</li>
   </ul>
 </section>
 <script src="app.js"></script>

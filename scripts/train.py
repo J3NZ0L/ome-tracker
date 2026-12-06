@@ -4,6 +4,7 @@ import re
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 from scipy.stats import binomtest
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
@@ -14,6 +15,8 @@ from sklearn.pipeline import make_pipeline
 DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 LABELS = ["finetune", "adapter", "quantized", "merge"]
 SPLIT_SEED = 42      # fixed before looking at any result
+BOOTSTRAP_DRAWS = 5000
+BOOTSTRAP_SEED = 0
 TEST_FAMILY_SHARE = 0.25  # share of FAMILIES held out; the share of models is larger or smaller
 
 
@@ -40,6 +43,26 @@ def mcnemar(truth, first, second):
     n = only_first + only_second
     p = binomtest(only_first, n, 0.5).pvalue if n else 1.0
     return {"model_only_correct": only_first, "baseline_only_correct": only_second, "p_value": float(p)}
+
+
+def cluster_bootstrap(truth, first, second, clusters):
+    """95% interval of accuracy(first) - accuracy(second), resampling uploaders instead of models.
+
+    Models from one uploader share names and tags, so they are not independent pairs; each uploader
+    is drawn as a whole, which keeps that dependence in the interval."""
+    rows = {}
+    for t, a, b, c in zip(truth, first, second, clusters):
+        n, x, y = rows.get(c, (0, 0, 0))
+        rows[c] = (n + 1, x + (a == t), y + (b == t))
+    counts = np.array(list(rows.values()), dtype=float)
+    rng = np.random.default_rng(BOOTSTRAP_SEED)
+    draws = rng.integers(0, len(counts), size=(BOOTSTRAP_DRAWS, len(counts)))
+    picked = counts[draws].sum(axis=1)
+    diff = (picked[:, 1] - picked[:, 2]) / picked[:, 0]
+    low, high = np.percentile(diff, [2.5, 97.5])
+    return {"uploaders": len(counts), "draws": BOOTSTRAP_DRAWS,
+            "accuracy_diff": float((counts[:, 1].sum() - counts[:, 2].sum()) / counts[:, 0].sum()),
+            "ci95": [float(low), float(high)]}
 
 
 def scores(truth, predicted):
@@ -122,7 +145,9 @@ def main():
         "majority": {"label": majority_label, "accuracy": majority_count / len(truth)},
         "model": scores(truth, predicted),
         "baseline": scores(truth, baseline),
-        "mcnemar": mcnemar(truth, predicted, baseline),
+        "mcnemar": mcnemar(truth, predicted, baseline),  # treats every model as independent
+        "uploader_bootstrap": cluster_bootstrap(
+            truth, predicted, baseline, [sample[i]["id"].split("/")[0].lower() for i in test]),
         "test_share_of_models": len(test) / len(sample),
         "leave_one_family_out": leave_one_family_out(texts, labels, families),
         "accuracy_by_test_family": {

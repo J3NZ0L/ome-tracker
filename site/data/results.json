@@ -127,6 +127,15 @@
   "baseline_only_correct": 222,
   "p_value": 0.005842162026978307
  },
+ "uploader_bootstrap": {
+  "uploaders": 2058,
+  "draws": 5000,
+  "accuracy_diff": 0.017676767676767676,
+  "ci95": [
+   -0.005639363238604987,
+   0.04107619171833886
+  ]
+ },
  "test_share_of_models": 0.39910414333706606,
  "leave_one_family_out": {
   "folds": {
@@ -186,8 +195,8 @@
     "baseline": 0.8770685579196218
    }
   },
-  "mean_model": 0.9025474656911711,
-  "mean_baseline": 0.8717196516929065,
+  "mean_model": 0.9025474656911712,
+  "mean_baseline": 0.8717196516929064,
   "mean_gap": 0.030827813998264376,
   "sd_gap": 0.1021278379828681,
   "folds_model_better": 10,
