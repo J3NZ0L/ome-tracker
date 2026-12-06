@@ -76,14 +76,17 @@
   <table id="recall"></table>
   <h3>Confusion matrix (model)</h3>
   <div id="confusion" class="chart"></div>
-  <h3>Accuracy per held-out family</h3>
+  <h3>Accuracy per held-out family (main split)</h3>
   <table id="by-family"></table>
+  <h3>Each family held out in turn</h3>
+  <p id="lofo" class="note"></p>
+  <table id="lofo-table"></table>
   <h3>Limitations</h3>
   <ul>
     <li>Labels are the Hub’s <code>baseModels.relation</code>, which comes from uploader metadata or Hub inference and can be wrong. For example, SmolLM2-135M-Instruct was listed as a “quantized” version of SmolLM2-135M when this project started.</li>
     <li>The sample is the most downloaded derivatives, capped per relation. Class shares and scores do not describe the whole Hub.</li>
     <li>Names and tags often state the answer (“GGUF”, “lora”, “merge”), and the Hub assigns its label from the same tags. The scores measure how well that mapping is learned, not whether the label is correct and not inspection of weights.</li>
-    <li>One split with only a few test families: another choice of families could give noticeably different numbers.</li>
+    <li>The main split holds out only three families (about 40% of the models). The leave-one-family-out table shows how much the result moves with the choice of families; its spread is large.</li>
     <li>McNemar’s test assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic.</li>
   </ul>
 </section>

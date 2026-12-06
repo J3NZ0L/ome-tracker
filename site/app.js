@@ -198,6 +198,12 @@ function classifier(r) {
   }], { margin: { t: 20, l: 90 }, xaxis: { title: "predicted" }, yaxis: { title: "Hub label", autorange: "reversed" } });
   table("by-family", ["Family", "Test models", "Model", "Keyword rules"],
     Object.entries(r.accuracy_by_test_family).map(([f, v]) => [f, v.n, percent(v.model), percent(v.baseline)]));
+  const l = r.leave_one_family_out;
+  $("lofo").textContent = `Each family is held out once and the model is trained on the others. The model beats the rules in ` +
+    `${l.folds_model_better} of ${l.folds_total} families; mean accuracy ${percent(l.mean_model)} vs ${percent(l.mean_baseline)}, ` +
+    `mean gap ${(100 * l.mean_gap).toFixed(1)} points, standard deviation ${(100 * l.sd_gap).toFixed(1)} points.`;
+  table("lofo-table", ["Held-out family", "Models", "Model", "Keyword rules"],
+    Object.entries(l.folds).map(([f, v]) => [f, v.n, percent(v.model), percent(v.baseline)]));
 }
 
 async function load(name) {

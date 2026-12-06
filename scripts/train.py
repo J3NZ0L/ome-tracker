@@ -14,7 +14,7 @@ from sklearn.pipeline import make_pipeline
 DATA = Path(__file__).resolve().parent.parent / "site" / "data"
 LABELS = ["finetune", "adapter", "quantized", "merge"]
 SPLIT_SEED = 42      # fixed before looking at any result
-TEST_SHARE = 0.25    # share of families held out
+TEST_FAMILY_SHARE = 0.25  # share of FAMILIES held out; the share of models is larger or smaller
 
 
 def features(model):
@@ -56,6 +56,37 @@ def scores(truth, predicted):
     }
 
 
+def fit_predict(texts, labels, train, test):
+    model = make_pipeline(
+        TfidfVectorizer(token_pattern=r"[a-z0-9]+", ngram_range=(1, 2), min_df=2),
+        LogisticRegression(class_weight="balanced", max_iter=2000),
+    )
+    model.fit([texts[i] for i in train], [labels[i] for i in train])
+    return model.predict([texts[i] for i in test]).tolist()
+
+
+def leave_one_family_out(texts, labels, families):
+    """Hold out each family in turn, so no single choice of test families decides the result."""
+    folds = {}
+    for family in sorted(set(families)):
+        test = [i for i, f in enumerate(families) if f == family]
+        train = [i for i, f in enumerate(families) if f != family]
+        truth = [labels[i] for i in test]
+        predicted = fit_predict(texts, labels, train, test)
+        rules = [keyword_rule(texts[i]) for i in test]
+        folds[family] = {"n": len(test),
+                         "model": float(accuracy_score(truth, predicted)),
+                         "baseline": float(accuracy_score(truth, rules))}
+    gaps = [f["model"] - f["baseline"] for f in folds.values()]
+    mean_gap = sum(gaps) / len(gaps)
+    sd_gap = (sum((g - mean_gap) ** 2 for g in gaps) / (len(gaps) - 1)) ** 0.5
+    return {"folds": folds,
+            "mean_model": sum(f["model"] for f in folds.values()) / len(folds),
+            "mean_baseline": sum(f["baseline"] for f in folds.values()) / len(folds),
+            "mean_gap": mean_gap, "sd_gap": sd_gap,
+            "folds_model_better": sum(g > 0 for g in gaps), "folds_total": len(gaps)}
+
+
 def main():
     snapshot = json.loads((DATA / "snapshot.json").read_text())
     derived = [m for m in snapshot["models"] if m["depth"] > 0]
@@ -68,19 +99,14 @@ def main():
     labels = [m["relation"] for m in sample]
     families = [m["family"] for m in sample]
 
-    split = GroupShuffleSplit(n_splits=1, test_size=TEST_SHARE, random_state=SPLIT_SEED)
+    split = GroupShuffleSplit(n_splits=1, test_size=TEST_FAMILY_SHARE, random_state=SPLIT_SEED)
     train, test = next(split.split(texts, labels, families))
     train_families = sorted({families[i] for i in train})
     test_families = sorted({families[i] for i in test})
     assert not set(train_families) & set(test_families)
 
-    model = make_pipeline(
-        TfidfVectorizer(token_pattern=r"[a-z0-9]+", ngram_range=(1, 2), min_df=2),
-        LogisticRegression(class_weight="balanced", max_iter=2000),
-    )
-    model.fit([texts[i] for i in train], [labels[i] for i in train])
     truth = [labels[i] for i in test]
-    predicted = model.predict([texts[i] for i in test]).tolist()
+    predicted = fit_predict(texts, labels, train, test)
     baseline = [keyword_rule(texts[i]) for i in test]
 
     majority_label, majority_count = Counter(truth).most_common(1)[0]
@@ -97,6 +123,8 @@ def main():
         "model": scores(truth, predicted),
         "baseline": scores(truth, baseline),
         "mcnemar": mcnemar(truth, predicted, baseline),
+        "test_share_of_models": len(test) / len(sample),
+        "leave_one_family_out": leave_one_family_out(texts, labels, families),
         "accuracy_by_test_family": {
             f: {"n": sum(families[i] == f for i in test),
                 "model": sum(p == t for p, t, i in zip(predicted, truth, test) if families[i] == f)

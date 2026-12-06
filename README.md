@@ -33,6 +33,7 @@ python -m http.server -d site 8000   # open http://localhost:8000
 - **Features:** TF-IDF (word unigrams and bigrams) of the repository name, without the author, plus tags. Every `base_model:*` tag is removed; the other tags stay on purpose, because they are the input the task is about.
 - **Model:** logistic regression with balanced class weights.
 - **Split:** `GroupShuffleSplit` by family (seed 42, 25% of *families* held out), so no family is in both train and test. Families differ in size: the three held-out families hold about 40% of the models. Models without a label or reached from two families are left out.
+- **Leave-one-family-out:** besides the main split, each of the 11 families is held out in turn and the model is trained on the other ten. This shows how much the result depends on which families are held out.
 - **Comparisons:** majority-class floor (share of the most common class in the test set), a keyword-rule baseline, and an exact McNemar test between the baseline and the model.
 
 ## Results
@@ -66,18 +67,38 @@ Confusion matrix of the model (rows: Hub label, columns: prediction):
 - The model is about 2 points better than a few keyword rules on this split, and not everywhere (table below). Both read the same tags, so the gap is about how well TF-IDF learns the tag-to-label mapping compared with hand-written rules.
 - McNemar: the model alone is right on 285 test models, the rules alone on 222 (p ≈ 0.006). The test treats every model as independent, which they are not (see Limitations).
 
+Main split, per held-out family:
+
 | Held-out family | n | Model | Rules |
 |---|---|---|---|
 | Llama | 1,532 | 94.1% | 88.0% |
 | Qwen | 1,622 | 89.6% | 86.1% |
 | DeepSeek | 410 | 70.0% | 91.5% |
 
+Leave-one-family-out (each family held out once, trained on the other ten):
+
+| Held-out family | n | Model | Rules |
+|---|---|---|---|
+| DeepSeek | 410 | 65.1% | 91.5% |
+| Gemma | 1,343 | 88.8% | 80.6% |
+| GLM | 242 | 97.5% | 93.0% |
+| gpt-oss | 691 | 90.3% | 88.7% |
+| Granite | 122 | 86.9% | 77.9% |
+| Llama | 1,532 | 95.0% | 88.0% |
+| Mistral | 1,624 | 92.5% | 82.7% |
+| OLMo | 316 | 98.4% | 97.2% |
+| Phi | 605 | 95.2% | 85.6% |
+| Qwen | 1,622 | 90.3% | 86.1% |
+| SmolLM | 423 | 92.7% | 87.7% |
+
+The model beats the rules in 10 of 11 families. Averaged over families it reaches 90.3% against 87.2% for the rules, a mean gap of 3.1 points, but the standard deviation of the gap is 10.2 points, and the one loss (DeepSeek) is large. So the direction is fairly stable and the size is not.
+
 ## Limitations
 
 - The Hub labels may be wrong (uploader metadata or Hub inference). For example, SmolLM2-135M-Instruct was listed as a "quantized" version of SmolLM2-135M.
 - The sample is capped and sorted by downloads, so class shares and scores do not describe the whole Hub.
 - Names and tags often state the answer ("GGUF", "lora"), and the Hub assigns the label from the same tags. The scores say how well that mapping is learned for unseen families. They do not show that the method would fix missing or wrong labels.
-- One split with three test families. Another choice of families could change the numbers noticeably.
+- The main split holds out only three families. The leave-one-family-out table above shows the spread; individual families range from 65% to 98% for the model.
 - McNemar assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic. Uploaders are not used as a group in the split, so an uploader's naming template can appear in both train and test.
 - Class shares come from the crawl caps (per seed and relation), not from the Hub. Accuracy describes this sample; per-class recall and macro-F1 are the fairer figures.
 - Quantization formats on the dashboard are guessed from names and tags. Parameter counts of packed quantized weights may be inaccurate.
