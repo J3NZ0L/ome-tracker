@@ -67,8 +67,8 @@
 </section>
 
 <section id="ml">
-  <h2>Relation-type classifier</h2>
-  <p>TF-IDF on model name and tags (all <code>base_model:*</code> tags removed) with logistic regression, predicting finetune / adapter / quantized / merge. Tested only on families it never saw in training.</p>
+  <h2>Hub-label reproducer (tags → relation type)</h2>
+  <p>Reproduces the Hub’s own relation label (finetune / adapter / quantized / merge) from the name and tags that are present. TF-IDF with logistic regression; the <code>base_model:*</code> tags that state the relation are removed, but tags such as <code>peft</code> or <code>gguf-my-repo</code> stay, because the Hub uses them to assign the label. It maps tags to the Hub’s label; it does not detect missing or wrong labels. Tested only on families it never saw in training.</p>
   <p id="split" class="note"></p>
   <table id="metrics"></table>
   <p id="mcnemar"></p>
@@ -82,7 +82,7 @@
   <ul>
     <li>Labels are the Hub’s <code>baseModels.relation</code>, which comes from uploader metadata or Hub inference and can be wrong. For example, SmolLM2-135M-Instruct was listed as a “quantized” version of SmolLM2-135M when this project started.</li>
     <li>The sample is the most downloaded derivatives, capped per relation. Class shares and scores do not describe the whole Hub.</li>
-    <li>Names and tags often state the answer (“GGUF”, “lora”, “merge”), so this measures reading those hints, not inspecting weights.</li>
+    <li>Names and tags often state the answer (“GGUF”, “lora”, “merge”), and the Hub assigns its label from the same tags. The scores measure how well that mapping is learned, not whether the label is correct and not inspection of weights.</li>
     <li>One split with only a few test families: another choice of families could give noticeably different numbers.</li>
     <li>McNemar’s test assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic.</li>
   </ul>

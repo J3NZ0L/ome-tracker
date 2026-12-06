@@ -29,54 +29,56 @@ python -m http.server -d site 8000   # open http://localhost:8000
 
 ## Method
 
-- **Task:** predict `baseModels.relation` (finetune / adapter / quantized / merge) for a derivative.
-- **Features:** TF-IDF (word unigrams and bigrams) of the repository name, without the author, plus tags. Every `base_model:*` tag is removed.
+- **Task:** reproduce the Hub's own `baseModels.relation` label (finetune / adapter / quantized / merge) for a derivative from the metadata that is present: name and tags. The Hub derives that label largely from the same tags (`peft`, `lora`, `gguf-my-repo`, merge-paper IDs), so the tool is a *tag-to-label mapper*. It does not infer the relation for models whose metadata is missing or wrong, and its scores do not claim that.
+- **Features:** TF-IDF (word unigrams and bigrams) of the repository name, without the author, plus tags. Every `base_model:*` tag is removed; the other tags stay on purpose, because they are the input the task is about.
 - **Model:** logistic regression with balanced class weights.
-- **Split:** `GroupShuffleSplit` by family (seed 42, 25% of families held out), so no family is in both train and test. Models without a label or reached from two families are left out.
+- **Split:** `GroupShuffleSplit` by family (seed 42, 25% of *families* held out), so no family is in both train and test. Families differ in size: the three held-out families hold about 40% of the models. Models without a label or reached from two families are left out.
 - **Comparisons:** majority-class floor (share of the most common class in the test set), a keyword-rule baseline, and an exact McNemar test between the baseline and the model.
 
 ## Results
 
-Snapshot of 2026-12-05. The dashboard shows the current numbers, which change with each refresh.
+Snapshot of 2026-12-06. The dashboard shows the current numbers, which change with each refresh.
 
-8,950 models. Missing: license 2,125, size 3,122, relation 3. Train: 5,363 models from 8 families. Test: 3,565 models from DeepSeek, Llama and Qwen (finetune 1,160, adapter 1,043, quantized 991, merge 371).
+8,952 models. Missing: license 2,129, size 3,105, relation 3. Train: 5,366 models from 8 families. Test: 3,564 models from DeepSeek, Llama and Qwen (finetune 1,160, adapter 1,043, quantized 991, merge 370).
 
 | | Accuracy | Macro-F1 | Cohen's κ |
 |---|---|---|---|
 | Majority class | 32.5% | – | – |
-| Keyword rules | 87.6% | 0.882 | 0.828 |
-| TF-IDF + logistic regression | 89.6% | 0.903 | 0.855 |
+| Keyword rules | 87.5% | 0.881 | 0.827 |
+| TF-IDF + logistic regression | 89.3% | 0.899 | 0.850 |
 
 | Recall | finetune | adapter | quantized | merge |
 |---|---|---|---|---|
-| Keyword rules | 86.6% | 85.4% | 90.8% | 88.4% |
-| Model | 96.4% | 81.7% | 91.1% | 86.8% |
+| Keyword rules | 86.6% | 84.7% | 91.3% | 88.4% |
+| Model | 96.1% | 81.1% | 90.9% | 86.5% |
 
 Confusion matrix of the model (rows: Hub label, columns: prediction):
 
 | | finetune | adapter | quantized | merge |
 |---|---|---|---|---|
-| finetune | 1118 | 12 | 28 | 2 |
-| adapter | 149 | 852 | 42 | 0 |
-| quantized | 85 | 3 | 903 | 0 |
-| merge | 44 | 1 | 4 | 322 |
+| finetune | 1115 | 14 | 29 | 2 |
+| adapter | 148 | 846 | 49 | 0 |
+| quantized | 87 | 3 | 901 | 0 |
+| merge | 45 | 1 | 4 | 320 |
 
-McNemar: the model alone is right on 288 test models, the rules alone on 216 (p ≈ 0.0015).
+**Reading this:**
 
-**Reading this:** the model is only about 2 points better than a few keyword rules, and not everywhere:
+- The model is about 2 points better than a few keyword rules on this split, and not everywhere (table below). Both read the same tags, so the gap is about how well TF-IDF learns the tag-to-label mapping compared with hand-written rules.
+- McNemar: the model alone is right on 285 test models, the rules alone on 222 (p ≈ 0.006). The test treats every model as independent, which they are not (see Limitations).
 
 | Held-out family | n | Model | Rules |
 |---|---|---|---|
-| Llama | 1,532 | 94.3% | 87.9% |
-| Qwen | 1,623 | 90.2% | 86.4% |
+| Llama | 1,532 | 94.1% | 88.0% |
+| Qwen | 1,622 | 89.6% | 86.1% |
 | DeepSeek | 410 | 70.0% | 91.5% |
 
 ## Limitations
 
 - The Hub labels may be wrong (uploader metadata or Hub inference). For example, SmolLM2-135M-Instruct was listed as a "quantized" version of SmolLM2-135M.
 - The sample is capped and sorted by downloads, so class shares and scores do not describe the whole Hub.
-- Names and tags often state the answer ("GGUF", "lora"), so the task measures reading those hints.
+- Names and tags often state the answer ("GGUF", "lora"), and the Hub assigns the label from the same tags. The scores say how well that mapping is learned for unseen families. They do not show that the method would fix missing or wrong labels.
 - One split with three test families. Another choice of families could change the numbers noticeably.
-- McNemar assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic.
+- McNemar assumes independent examples; models from one family or uploader are not, so the p-value is likely too optimistic. Uploaders are not used as a group in the split, so an uploader's naming template can appear in both train and test.
+- Class shares come from the crawl caps (per seed and relation), not from the Hub. Accuracy describes this sample; per-class recall and macro-F1 are the fairer figures.
 - Quantization formats on the dashboard are guessed from names and tags. Parameter counts of packed quantized weights may be inaccurate.
 - The graph shows at most a few hundred models per family and omits edges to models outside that set.

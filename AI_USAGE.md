@@ -28,3 +28,8 @@
 - Key prompt 2: asked whether to publish, the user chose "Push to main + Pages".
 - The agent pushed `main`, enabled Pages (source: GitHub Actions) and dispatched the workflow once (run 47567033610, succeeded).
 - Checked the live page in headless Chromium: charts and graphs rendered, no console errors. The bot data commit landed and `history.json` still had one entry for the day.
+
+## Review of label leakage and the split (2026-12-06)
+- Key prompt 3: `/code-review medium`, focus on label leakage and the train/test split; fix only what genuinely needs fixing, log it, do not commit. A forked reviewer found no bug in the split code (families are disjoint, vectorizer fitted on train only) and made no edits. It raised concerns about how far the numbers can be trusted, mainly that tags such as `peft` carry the label.
+- Final change: wording only. `README.md` (Method, Results, Limitations) and `site/index.html` (heading, description, one limitation) now say the tool maps tags to the Hub's label and does not detect missing or wrong labels. The README results table uses the numbers already in the committed `results.json` (snapshot 2026-12-06); older figures from 2026-12-05 were replaced. No code and no data changed.
+- Not committed, so that the result can be reviewed first, as asked.
